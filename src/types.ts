@@ -17,3 +17,11 @@ export type Category =
 export type CategorizedTransaction = Transaction & {
     category: Category;
 }
+
+export type MonthlySummary = {
+    month: string; 
+    incomeCents: number;
+    spendingCents: number;
+    netCents: number;
+    byCategory: Partial<Record<Category, number>>;
+};

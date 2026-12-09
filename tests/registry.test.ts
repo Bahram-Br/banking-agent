@@ -2,9 +2,9 @@ import { describe, it, expect } from "vitest";
 import { runTool, toolDefinitions } from "../src/tools/registry";
 
 describe("tool registry", () => {
-    it("registers the two tools the LLM can call", () => {
+    it("registers the three tools the LLM can call", () => {
         const names = toolDefinitions.map((t) => t.function.name);
-        expect(names).toEqual(["load_statement", "categorize"]);
+        expect(names).toEqual(["load_statement", "categorize", "monthly_summary"]);
     });
 
     it("runs load_statement on the sample CSV", () => {
