@@ -1,3 +1,5 @@
 node_modules/
 .env
-data/private/.qwen/
+data/private/
+.qwen/
+report/
