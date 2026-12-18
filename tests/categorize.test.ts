@@ -68,10 +68,10 @@ describe("categorize", () => {
         expect(result.category).toBe("Other");
     });
 
-    it("treats a positive amount with no keyword as Income", () => {
+    it("does not treat a positive amount with no keyword as Income", () => {
         const result = categorizeOne(makeTxn("ACME CORP", 20000));
 
-        expect(result.category).toBe("Income");
+        expect(result.category).toBe("Other");
     });
 
     it("returns an empty array when given no transactions", () => {
@@ -95,7 +95,7 @@ describe("categorize", () => {
 
         const result = categorize(txns);
 
-        expect(result).toHaveLength(42);
+        expect(result).toHaveLength(45);
         expect(result.every((t) => t.category !== undefined)).toBe(true);
 
         expect(result.map((t) => ({ description: t.description, category: t.category }))).toEqual([
@@ -141,6 +141,9 @@ describe("categorize", () => {
             { description: "AMERICAN POWER LIGHT", category: "Bills" },
             { description: "AMAZON MKTPLACE", category: "Shopping" },
             { description: "CORNER BARBER SHOP", category: "Other" },
+            { description: "AMAZON RETURN", category: "Shopping" },
+            { description: "ZELLE FROM JANE", category: "Transfer" },
+            { description: "STATE TAX REFUND", category: "Other" },
         ]);
 
         const counts: Record<string, number> = {};
@@ -154,8 +157,90 @@ describe("categorize", () => {
             Dining: 5,
             Income: 3,
             Transport: 5,
-            Shopping: 5,
-            Other: 3,
+            Shopping: 6,
+            Other: 4,
+            Transfer: 1,
         });
     });
-});
+
+    it("labels the Arlington rent payment as Bills", () => {
+        const result = categorizeOne(makeTxn("ARLINGTON", -123456));
+
+        expect(result.category).toBe("Bills");
+    });
+
+    it("labels a mobile banking payment to a credit card as Transfer", () => {
+        const result = categorizeOne(makeTxn("Mobile Banking payment to CRD 1234", -25000));
+
+        expect(result.category).toBe("Transfer");
+    });
+
+    it("labels a credit card payment received from checking as Transfer", () => {
+        const result = categorizeOne(makeTxn("PAYMENT FROM CHK 5678", 25000));
+
+        expect(result.category).toBe("Transfer");
+    });
+
+    it("keeps a refund from a store in that store's category", () => {
+        const result = categorizeOne(makeTxn("AMAZON RETURN", 2599));
+
+        expect(result.category).toBe("Shopping");
+    });
+
+    it("does not label LAKE METROPARKS as Transport", () => {
+        const result = categorizeOne(makeTxn("LAKE METROPARKS", -1500));
+
+        expect(result.category).toBe("Other");
+    });
+
+    it("still labels a metro transit fare as Transport", () => {
+        const result = categorizeOne(makeTxn("METRO TRANSIT 0042", -275));
+
+        expect(result.category).toBe("Transport");
+    });
+
+    it("labels RESTAURANT DEPOT as Groceries, not Dining", () => {
+        const result = categorizeOne(makeTxn("RESTAURANT DEPOT #14", -18250));
+
+        expect(result.category).toBe("Groceries");
+    });
+
+    it("labels warehouse clubs as Groceries", () => {
+        expect(categorizeOne(makeTxn("SAMS CLUB #6401", -9420)).category).toBe("Groceries");
+        expect(categorizeOne(makeTxn("COSTCO WHSE #112", -15310)).category).toBe("Groceries");
+    });
+
+    it("labels warehouse club gas as Transport", () => {
+        const result = categorizeOne(makeTxn("COSTCO GAS #112", -4120));
+
+        expect(result.category).toBe("Transport");
+    });
+
+    it("labels more fast food as Dining", () => {
+        expect(categorizeOne(makeTxn("WENDYS 1234", -950)).category).toBe("Dining");
+        expect(categorizeOne(makeTxn("TACO BELL 031", -1120)).category).toBe("Dining");
+        expect(categorizeOne(makeTxn("CHICK-FIL-A #0451", -1285)).category).toBe("Dining");
+    });
+
+    it("labels more gas stations as Transport", () => {
+        expect(categorizeOne(makeTxn("SPEEDWAY 4412", -3600)).category).toBe("Transport");
+        expect(categorizeOne(makeTxn("SUNOCO 0912", -3150)).category).toBe("Transport");
+        expect(categorizeOne(makeTxn("BP#8827301", -2900)).category).toBe("Transport");
+    });
+
+    it("matches short keywords only as whole words", () => {
+        expect(categorizeOne(makeTxn("BPS HARDWARE", -1200)).category).toBe("Other");
+        expect(categorizeOne(makeTxn("SHELLEY PRINTING", -1200)).category).toBe("Other");
+        expect(categorizeOne(makeTxn("CURRENT ACCOUNT FEE", -500)).category).toBe("Other");
+    });
+
+    it("does not mistake a mobile banking payment for a gas station", () => {
+        const result = categorizeOne(makeTxn("Mobile Banking payment to CRD 1234", -25000));
+
+        expect(result.category).toBe("Transfer");
+    });
+
+    it("labels Wayfair as Shopping and GEICO as Bills", () => {
+        expect(categorizeOne(makeTxn("WAYFAIR 8842", -8999)).category).toBe("Shopping");
+        expect(categorizeOne(makeTxn("GEICO *AUTO", -11800)).category).toBe("Bills");
+    });});

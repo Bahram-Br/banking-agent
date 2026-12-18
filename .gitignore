@@ -2,4 +2,7 @@ node_modules/
 .env
 data/private/
 .qwen/
+.github/modernize/
 report/
+*.log
+.DS_Store

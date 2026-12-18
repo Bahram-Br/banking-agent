@@ -6,7 +6,7 @@ import { runTool, toolDefinitions } from "./tools/registry";
 import { loadConfig } from "./config";
 import { proxyFetch } from "./proxyFetch";
 
-dotenv.config();
+dotenv.config({ quiet: true });
 
 const MAX_TOOL_ROUNDS = 10;
 
@@ -20,8 +20,9 @@ const client = new OpenAI({
 
 const SYSTEM_PROMPT =
     "You are a helpful banking assistant. " +
-    "You can load bank statement CSV files and categorize transactions using your tools. " +
+    "You can load bank statement CSV files, categorize transactions and get monthly summaries using your tools. " +
     "The default sample statement lives at data/sample_transactions.csv. " +
+    "For any question about totals, use the monthly summary tool instead of adding numbers yourself. " +
     "Answer in the same language the user writes in, and be concise.";
 
 async function answer(question: string): Promise<string> {
@@ -49,9 +50,11 @@ async function answer(question: string): Promise<string> {
         for (const call of toolCalls) {
             if (call.type !== "function") continue;
 
+            console.log(`[tool] ${call.function.name} ${call.function.arguments}`);
+
             let content: string;
             try {
-                content = runTool(call.function.name, call.function.arguments);
+                content = await runTool(call.function.name, call.function.arguments);
             } catch (err) {
                 content = err instanceof Error ? err.message : String(err);
             }

@@ -6,7 +6,7 @@ export function monthlySummary(transactions: CategorizedTransaction[]): MonthlyS
 
     for (const t of transactions) {
         const month = t.date.slice(0, 7);
-        if(!months.has(month)) {
+        if (!months.has(month)) {
 
             months.set(month, {
                 month,
@@ -17,21 +17,22 @@ export function monthlySummary(transactions: CategorizedTransaction[]): MonthlyS
             });
         }
 
-            const summary = months.get(month)!;
+        const summary = months.get(month)!;
 
-            summary.byCategory[t.category] = (summary.byCategory[t.category] ?? 0) + t.amountCents;
+        summary.byCategory[t.category] = (summary.byCategory[t.category] ?? 0) + t.amountCents;
 
-            if(t.category === "Transfer"){
-                continue; // Transfers are not counted as income or spending
-            }
+        if (t.category === "Transfer") {
+            continue; // Transfers are not counted as income or spending
+        }
 
-            if(t.amountCents > 0){
-                summary.incomeCents += t.amountCents;
-            } else {
-                summary.spendingCents += t.amountCents;
-            }
+        if (t.category === "Income") {
+            summary.incomeCents += t.amountCents;
+        } else {
+            // Spending is negative. A refund is positive, so it reduces spending.
+            summary.spendingCents += t.amountCents;
+        }
 
-            summary.netCents += t.amountCents;
+        summary.netCents += t.amountCents;
     }
     return Array.from(months.values()).sort((a, b) => a.month.localeCompare(b.month));
 }

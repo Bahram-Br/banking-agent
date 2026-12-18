@@ -1,11 +1,11 @@
-import{ describe, it, expect } from "vitest";
+import { describe, it, expect } from "vitest";
 import { loadStatement } from "../src/tools/loadStatement";
 
 describe("loadStatement", () => {
     const txns = loadStatement("data/sample_transactions.csv");
 
-    it("reads all 42 transactions", () => {
-        expect(txns.length).toBe(42);
+    it("reads all 45 transactions", () => {
+        expect(txns.length).toBe(45);
     });
 
     it("converts amount to cents", () => {
@@ -19,7 +19,7 @@ describe("loadStatement", () => {
             total += t.amountCents;
         }
 
-        expect(total).toBe(-38115);
+        expect(total).toBe(-22383);
 
     });
 

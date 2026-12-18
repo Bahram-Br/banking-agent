@@ -54,4 +54,32 @@ describe("monthlySummary", () => {
             byCategory: { Bills: -1599 },
         });
     });
-});
+
+    it("counts only the Income category as income", () => {
+        const result = monthlySummary([
+            tx("2026-11-01", "PAYROLL", 200000, "Income"),
+            tx("2026-11-05", "ACME CORP", 5000, "Other"),
+        ]);
+
+        expect(result[0].incomeCents).toBe(200000);
+    });
+
+    it("lets a refund reduce spending instead of adding income", () => {
+        const result = monthlySummary([
+            tx("2026-11-02", "AMAZON", -5000, "Shopping"),
+            tx("2026-11-09", "AMAZON RETURN", 2000, "Shopping"),
+        ]);
+
+        expect(result[0].incomeCents).toBe(0);
+        expect(result[0].spendingCents).toBe(-3000);
+        expect(result[0].netCents).toBe(-3000);
+        expect(result[0].byCategory.Shopping).toBe(-3000);
+    });
+
+    it("keeps a positive Transfer out of income", () => {
+        const result = monthlySummary([tx("2026-11-12", "ZELLE FROM JANE", 5000, "Transfer")]);
+
+        expect(result[0].incomeCents).toBe(0);
+        expect(result[0].netCents).toBe(0);
+        expect(result[0].byCategory.Transfer).toBe(5000);
+    });});

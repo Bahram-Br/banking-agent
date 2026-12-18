@@ -1,0 +1,33 @@
+name: CI
+
+# Run on every push to main and on every pull request that targets main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      # Download the repository code onto the runner.
+      - uses: actions/checkout@v4
+
+      # Install Node 22, the minimum version in package.json, and cache npm downloads.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      # Clean install of the exact versions in package-lock.json.
+      - name: Install dependencies
+        run: npm ci
+
+      # Check TypeScript types without writing output files.
+      - name: Typecheck
+        run: npm run typecheck
+
+      # Run the Vitest tests. They use fake data and do not call the LLM.
+      - name: Test
+        run: npm test
