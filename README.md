@@ -53,6 +53,8 @@ src/
     registry.ts        Tool definitions (JSON schemas) and runTool
 scripts/
   generate_spending_report.ts   Builds an HTML report from a CSV
+  find_subscriptions.ts         Finds recurring charges
+  compare_months.ts             Compares two months
 tests/                 Vitest unit tests, one file per module
 data/
   sample_transactions.csv       Sample statement you can run right away
@@ -100,6 +102,18 @@ npm run report -- path/to/statement.csv path/to/report.html
 ```
 
 With no arguments it reads the sample data and writes `report/monthly_spending.html`. The `report/` folder is git-ignored.
+
+### Other scripts
+
+These scripts use the keyword rules only. They do not call the LLM.
+
+```bash
+npm run subscriptions
+npm run compare
+npm run compare -- 2026-10 2026-11
+```
+
+`npm run subscriptions` lists merchants that charge a similar amount in two or more months. `npm run compare` compares two months. With no months, it compares the two most recent months.
 
 ## CSV format
 
