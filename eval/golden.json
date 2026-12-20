@@ -1,0 +1,79 @@
+{
+  "statementPath": "data/sample_transactions.csv",
+  "cases": [
+    {
+      "id": "nov-groceries",
+      "question": "How much did I spend on groceries in November 2026?",
+      "expectedTools": ["monthly_summary"],
+      "expectedAmountsCents": [15255],
+      "mustMention": ["grocer"],
+      "notes": "November groceries: Kroger 81.15 + Publix 71.40 = 152.55"
+    },
+    {
+      "id": "oct-groceries",
+      "question": "How much did I spend on groceries in October 2026?",
+      "expectedTools": ["monthly_summary"],
+      "expectedAmountsCents": [10705],
+      "notes": "October groceries: Kroger 64.37 + Aldi 42.68 = 107.05"
+    },
+    {
+      "id": "nov-dining",
+      "question": "How much did I spend on dining in November 2026?",
+      "expectedTools": ["monthly_summary"],
+      "expectedAmountsCents": [1560],
+      "notes": "November dining: Dunkin 6.12 + McDonald's 9.48 = 15.60"
+    },
+    {
+      "id": "nov-income",
+      "question": "How much income did I receive in November 2026?",
+      "expectedTools": ["monthly_summary"],
+      "expectedAmountsCents": [185000],
+      "notes": "Only the payroll deposit counts as income"
+    },
+    {
+      "id": "nov-spending",
+      "question": "What was my total spending in November 2026?",
+      "expectedTools": ["monthly_summary"],
+      "expectedAmountsCents": [226281],
+      "notes": "Transfers are excluded. November Other is a laundromat charge, so spending stays 2262.81 even if the LLM fallback recategorizes it as a spending category."
+    },
+    {
+      "id": "dec-shopping-refund",
+      "question": "How much did I spend on shopping in December 2026 after the Amazon return?",
+      "expectedTools": ["monthly_summary"],
+      "expectedAmountsCents": [0],
+      "mustMention": ["shop"],
+      "notes": "Amazon 45.22 and the matching return cancel out, so December shopping is 0.00"
+    },
+    {
+      "id": "dec-transfer-not-income",
+      "question": "Did the Zelle from Jane in December 2026 count as income?",
+      "expectedTools": ["monthly_summary"],
+      "expectedAmountsCents": [],
+      "mustMention": ["zelle", "transfer"],
+      "notes": "Zelle from Jane is a Transfer, not income. The answer does not have to repeat the $50.00 amount."
+    },
+    {
+      "id": "transaction-count",
+      "question": "How many transactions are in data/sample_transactions.csv?",
+      "expectedTools": ["load_statement"],
+      "expectedAmountsCents": [],
+      "mustMention": ["45"],
+      "notes": "The sample CSV has 45 data rows"
+    },
+    {
+      "id": "all-months-groceries",
+      "question": "How much did I spend on groceries across October, November and December 2026?",
+      "expectedTools": ["monthly_summary"],
+      "expectedAmountsCents": [31650],
+      "notes": "107.05 + 152.55 + 56.90 = 316.50"
+    },
+    {
+      "id": "oct-net",
+      "question": "What was my net cash flow in October 2026?",
+      "expectedTools": ["monthly_summary"],
+      "expectedAmountsCents": [4055],
+      "notes": "October net is -40.55. The validator accepts the absolute amount 40.55."
+    }
+  ]
+}
