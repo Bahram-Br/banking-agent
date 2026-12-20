@@ -6,6 +6,7 @@ import { validateToolSelection } from "../eval/validators/tools";
 import { validateFinancialAnswer } from "../eval/validators/financial";
 import { validateHallucination } from "../eval/validators/hallucination";
 import { validateConsistency } from "../eval/validators/consistency";
+import { renderHtmlReport } from "../eval/report";
 import type { AgentTrace } from "../src/trace";
 import type { GoldenCase } from "../eval/types";
 
@@ -148,5 +149,63 @@ describe("validators", () => {
         const result = validateConsistency("nov-groceries", groceriesCase.question, "fixture", [first, second]);
 
         expect(result.passed).toBe(false);
+    });
+});
+
+describe("HTML evaluation report", () => {
+    it("renders model results and a comparison table", () => {
+        const html = renderHtmlReport({
+            generatedAt: "2026-12-19T00:00:00.000Z",
+            statementPath: "data/sample_transactions.csv",
+            live: false,
+            models: [
+                {
+                    model: "model-a",
+                    passed: 1,
+                    failed: 0,
+                    total: 1,
+                    durationMs: 10,
+                    cases: [
+                        {
+                            caseId: groceriesCase.id,
+                            question: groceriesCase.question,
+                            model: "model-a",
+                            passed: true,
+                            checks: [{ name: "tool_selection", passed: true, detail: "Called monthly_summary" }],
+                            trace: makeTrace({
+                                toolsCalled: ["monthly_summary"],
+                                finalAnswer: "You spent $152.55 on groceries.",
+                            }),
+                        },
+                    ],
+                },
+                {
+                    model: "model-b",
+                    passed: 0,
+                    failed: 1,
+                    total: 1,
+                    durationMs: 12,
+                    cases: [
+                        {
+                            caseId: groceriesCase.id,
+                            question: groceriesCase.question,
+                            model: "model-b",
+                            passed: false,
+                            checks: [{ name: "tool_selection", passed: false, detail: "missing monthly_summary" }],
+                            trace: makeTrace({
+                                toolsCalled: ["load_statement"],
+                                finalAnswer: "You spent $10.00 on groceries.",
+                            }),
+                        },
+                    ],
+                },
+            ],
+        });
+
+        expect(html).toContain("Banking Agent Evaluation Report");
+        expect(html).toContain("Model Comparison");
+        expect(html).toContain("model-a");
+        expect(html).toContain("PASS");
+        expect(html).toContain("FAIL");
     });
 });
