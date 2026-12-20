@@ -28,6 +28,10 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      # Run the Vitest tests. They use fake data and do not call the LLM.
+      # Run the Vitest tests. Unit tests use fake data. Live LLM tests skip without a key.
       - name: Test
         run: npm test
+
+      # Check that the golden dataset and offline validators still load.
+      - name: Offline evaluation
+        run: npm run eval:offline
