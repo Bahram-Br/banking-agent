@@ -42,15 +42,21 @@ Rules the code follows:
 ```
 src/
   cli.ts               CLI: one-shot question or interactive prompt, tool-call loop
+  agent.ts             Tool-call loop that returns an execution trace
   config.ts            Reads API settings from env vars or a config file
   proxyFetch.ts        Fetch wrapper for proxies that send the wrong content type
   types.ts             Transaction, Category and MonthlySummary types
+  mcp/server.ts        MCP stdio server for the same three tools
   tools/
     loadStatement.ts   CSV reader
     categorize.ts      Keyword rules for categories
     llmFallback.ts     LLM fallback for rows the rules leave in Other
     monthlySummary.ts  Monthly totals
     registry.ts        Tool definitions (JSON schemas) and runTool
+eval/
+  golden.json          Golden questions and expected amounts
+  cli.ts               Offline or live evaluation runner
+  validators/          Tool, financial, hallucination and consistency checks
 scripts/
   generate_spending_report.ts   Builds an HTML report from a CSV
   find_subscriptions.ts         Finds recurring charges
@@ -139,6 +145,40 @@ npm run typecheck
 ```
 
 Tests use [Vitest](https://vitest.dev/). Each tool has its own unit tests. They cover the keyword rules, refunds, transfers, the CSV reader, the tool registry and the config loader. The tests run against the sample CSV, so they do not need an API key or network access. The LLM fallback tests use a mocked LLM instead of calling the real one.
+
+## Evaluation
+
+The agent is scored against a golden dataset in `eval/golden.json`. Each case checks:
+
+1. **Execution trace** — every tool call, argument, result and timing is recorded.
+2. **Tool selection** — totals questions must call `monthly_summary`.
+3. **Financial answer** — the reply must contain the ground-truth amount from the sample statement.
+4. **Hallucination** — amounts that do not appear in the statement or tool results fail the case.
+
+```bash
+# Check that the golden dataset and validators load
+npm run eval:offline
+
+# Run the live agent, write report/evaluation.html
+npm run eval:live
+
+# Repeat each case 3 times and compare models
+npm run eval:live -- --consistency=3 --models=gpt-4o,gpt-4o-mini
+```
+
+Live evaluation needs an API key. Without a key, `npm test` still runs the offline validator, trace and MCP tests, and skips the live LLM case.
+
+GitHub Actions runs the unit tests on every push. The Evaluation workflow can be started by hand, and it also runs weekly. If `OPENAI_API_KEY` is stored as a repository secret, that workflow writes an HTML report artifact.
+
+## MCP
+
+The same three tools are available over MCP stdio:
+
+```bash
+npm run mcp
+```
+
+`tests/mcp.test.ts` starts that server, lists the tools and calls `load_statement`.
 
 ## Roadmap
 

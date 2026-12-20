@@ -11,7 +11,8 @@
     "compare": "tsx scripts/compare_months.ts",
     "eval": "tsx eval/cli.ts",
     "eval:offline": "tsx eval/cli.ts",
-    "eval:live": "tsx eval/cli.ts --live"
+    "eval:live": "tsx eval/cli.ts --live",
+    "mcp": "tsx src/mcp/server.ts"
   },
   "keywords": [
     "typescript",
