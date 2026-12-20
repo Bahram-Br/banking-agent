@@ -4,5 +4,6 @@ data/private/
 .qwen/
 .github/modernize/
 report/
+eval/output/
 *.log
 .DS_Store

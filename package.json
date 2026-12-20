@@ -8,7 +8,10 @@
     "typecheck": "tsc --noEmit",
     "report": "tsx scripts/generate_spending_report.ts",
     "subscriptions": "tsx scripts/find_subscriptions.ts",
-    "compare": "tsx scripts/compare_months.ts"
+    "compare": "tsx scripts/compare_months.ts",
+    "eval": "tsx eval/cli.ts",
+    "eval:offline": "tsx eval/cli.ts",
+    "eval:live": "tsx eval/cli.ts --live"
   },
   "keywords": [
     "typescript",
