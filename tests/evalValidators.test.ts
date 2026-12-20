@@ -2,6 +2,32 @@ import { describe, it, expect } from "vitest";
 import { loadGoldenDataset } from "../eval/loadGolden";
 import { buildStatementFacts } from "../eval/facts";
 import { extractAmountsCents, amountAppears } from "../eval/money";
+import { validateToolSelection } from "../eval/validators/tools";
+import type { AgentTrace } from "../src/trace";
+import type { GoldenCase } from "../eval/types";
+
+// Small helper so each test stays short.
+function makeTrace(partial: Partial<AgentTrace> & Pick<AgentTrace, "finalAnswer" | "toolsCalled">): AgentTrace {
+    return {
+        question: partial.question ?? "q",
+        model: partial.model ?? "fixture",
+        startedAt: "2026-12-19T00:00:00.000Z",
+        endedAt: "2026-12-19T00:00:01.000Z",
+        durationMs: 1000,
+        rounds: partial.rounds ?? [],
+        toolsCalled: partial.toolsCalled,
+        finalAnswer: partial.finalAnswer,
+        error: partial.error,
+    };
+}
+
+const groceriesCase: GoldenCase = {
+    id: "nov-groceries",
+    question: "How much did I spend on groceries in November 2026?",
+    expectedTools: ["monthly_summary"],
+    expectedAmountsCents: [15255],
+    mustMention: ["grocer"],
+};
 
 describe("golden dataset", () => {
     it("loads every case with a question and expected tools", () => {
@@ -31,5 +57,26 @@ describe("money extraction", () => {
         expect(amountAppears("Groceries came to 152.55 dollars.", 15255)).toBe(true);
         expect(amountAppears("Net cash flow was -$40.55.", 4055)).toBe(true);
         expect(extractAmountsCents("the $5,000 cents shows under Transfer")).toEqual([5000]);
+    });
+});
+
+describe("validators", () => {
+    it("passes tool selection when the expected tool was called", () => {
+        const result = validateToolSelection(
+            groceriesCase,
+            makeTrace({ toolsCalled: ["monthly_summary"], finalAnswer: "You spent $152.55 on groceries." }),
+        );
+
+        expect(result.passed).toBe(true);
+    });
+
+    it("fails tool selection when the agent skipped the summary tool", () => {
+        const result = validateToolSelection(
+            groceriesCase,
+            makeTrace({ toolsCalled: ["load_statement"], finalAnswer: "You spent $152.55 on groceries." }),
+        );
+
+        expect(result.passed).toBe(false);
+        expect(result.detail).toContain("monthly_summary");
     });
 });
