@@ -3,6 +3,7 @@ import { loadGoldenDataset } from "../eval/loadGolden";
 import { buildStatementFacts } from "../eval/facts";
 import { extractAmountsCents, amountAppears } from "../eval/money";
 import { validateToolSelection } from "../eval/validators/tools";
+import { validateFinancialAnswer } from "../eval/validators/financial";
 import type { AgentTrace } from "../src/trace";
 import type { GoldenCase } from "../eval/types";
 
@@ -78,5 +79,23 @@ describe("validators", () => {
 
         expect(result.passed).toBe(false);
         expect(result.detail).toContain("monthly_summary");
+    });
+
+    it("passes financial validation when the golden amount is in the answer", () => {
+        const result = validateFinancialAnswer(
+            groceriesCase,
+            makeTrace({ toolsCalled: ["monthly_summary"], finalAnswer: "You spent $152.55 on groceries in November." }),
+        );
+
+        expect(result.passed).toBe(true);
+    });
+
+    it("fails financial validation when the amount is wrong", () => {
+        const result = validateFinancialAnswer(
+            groceriesCase,
+            makeTrace({ toolsCalled: ["monthly_summary"], finalAnswer: "You spent $99.00 on groceries." }),
+        );
+
+        expect(result.passed).toBe(false);
     });
 });
