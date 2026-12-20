@@ -4,6 +4,7 @@ import { buildStatementFacts } from "../eval/facts";
 import { extractAmountsCents, amountAppears } from "../eval/money";
 import { validateToolSelection } from "../eval/validators/tools";
 import { validateFinancialAnswer } from "../eval/validators/financial";
+import { validateHallucination } from "../eval/validators/hallucination";
 import type { AgentTrace } from "../src/trace";
 import type { GoldenCase } from "../eval/types";
 
@@ -97,5 +98,36 @@ describe("validators", () => {
         );
 
         expect(result.passed).toBe(false);
+    });
+
+    it("flags an invented total as a hallucination", () => {
+        const facts = buildStatementFacts("data/sample_transactions.csv");
+
+        const result = validateHallucination(
+            groceriesCase,
+            makeTrace({
+                toolsCalled: ["monthly_summary"],
+                finalAnswer: "You spent $999.99 on groceries and also bought a boat.",
+            }),
+            facts,
+        );
+
+        expect(result.passed).toBe(false);
+        expect(result.detail).toContain("999.99");
+    });
+
+    it("accepts a real statement amount", () => {
+        const facts = buildStatementFacts("data/sample_transactions.csv");
+
+        const result = validateHallucination(
+            groceriesCase,
+            makeTrace({
+                toolsCalled: ["monthly_summary"],
+                finalAnswer: "You spent $152.55 on groceries in November.",
+            }),
+            facts,
+        );
+
+        expect(result.passed).toBe(true);
     });
 });
