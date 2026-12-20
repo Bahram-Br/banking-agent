@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { loadGoldenDataset } from "../eval/loadGolden";
 import { buildStatementFacts } from "../eval/facts";
 import { extractAmountsCents, amountAppears } from "../eval/money";
+import { scoreTrace } from "../eval/evaluate";
 import { validateToolSelection } from "../eval/validators/tools";
 import { validateFinancialAnswer } from "../eval/validators/financial";
 import { validateHallucination } from "../eval/validators/hallucination";
@@ -133,6 +134,24 @@ describe("validators", () => {
         expect(result.passed).toBe(true);
     });
 
+    it("scores a full fixture trace", () => {
+        const scored = scoreTrace(
+            groceriesCase,
+            makeTrace({
+                toolsCalled: ["monthly_summary"],
+                finalAnswer: "You spent $152.55 on groceries in November.",
+            }),
+            "data/sample_transactions.csv",
+        );
+
+        expect(scored.passed).toBe(true);
+        expect(scored.checks.map((check) => check.name)).toEqual([
+            "tool_selection",
+            "financial_answer",
+            "hallucination",
+        ]);
+    });
+
     it("marks consistency when tools and amounts stay the same", () => {
         const first = makeTrace({ toolsCalled: ["monthly_summary"], finalAnswer: "Groceries were $152.55." });
         const second = makeTrace({ toolsCalled: ["monthly_summary"], finalAnswer: "You spent $152.55 on groceries." });
@@ -166,17 +185,14 @@ describe("HTML evaluation report", () => {
                     total: 1,
                     durationMs: 10,
                     cases: [
-                        {
-                            caseId: groceriesCase.id,
-                            question: groceriesCase.question,
-                            model: "model-a",
-                            passed: true,
-                            checks: [{ name: "tool_selection", passed: true, detail: "Called monthly_summary" }],
-                            trace: makeTrace({
+                        scoreTrace(
+                            groceriesCase,
+                            makeTrace({
                                 toolsCalled: ["monthly_summary"],
                                 finalAnswer: "You spent $152.55 on groceries.",
                             }),
-                        },
+                            "data/sample_transactions.csv",
+                        ),
                     ],
                 },
                 {
@@ -186,17 +202,14 @@ describe("HTML evaluation report", () => {
                     total: 1,
                     durationMs: 12,
                     cases: [
-                        {
-                            caseId: groceriesCase.id,
-                            question: groceriesCase.question,
-                            model: "model-b",
-                            passed: false,
-                            checks: [{ name: "tool_selection", passed: false, detail: "missing monthly_summary" }],
-                            trace: makeTrace({
+                        scoreTrace(
+                            groceriesCase,
+                            makeTrace({
                                 toolsCalled: ["load_statement"],
                                 finalAnswer: "You spent $10.00 on groceries.",
                             }),
-                        },
+                            "data/sample_transactions.csv",
+                        ),
                     ],
                 },
             ],
