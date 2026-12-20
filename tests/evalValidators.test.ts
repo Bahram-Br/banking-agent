@@ -5,6 +5,7 @@ import { extractAmountsCents, amountAppears } from "../eval/money";
 import { validateToolSelection } from "../eval/validators/tools";
 import { validateFinancialAnswer } from "../eval/validators/financial";
 import { validateHallucination } from "../eval/validators/hallucination";
+import { validateConsistency } from "../eval/validators/consistency";
 import type { AgentTrace } from "../src/trace";
 import type { GoldenCase } from "../eval/types";
 
@@ -129,5 +130,23 @@ describe("validators", () => {
         );
 
         expect(result.passed).toBe(true);
+    });
+
+    it("marks consistency when tools and amounts stay the same", () => {
+        const first = makeTrace({ toolsCalled: ["monthly_summary"], finalAnswer: "Groceries were $152.55." });
+        const second = makeTrace({ toolsCalled: ["monthly_summary"], finalAnswer: "You spent $152.55 on groceries." });
+
+        const result = validateConsistency("nov-groceries", groceriesCase.question, "fixture", [first, second]);
+
+        expect(result.passed).toBe(true);
+    });
+
+    it("fails consistency when the reported amount changes", () => {
+        const first = makeTrace({ toolsCalled: ["monthly_summary"], finalAnswer: "Groceries were $152.55." });
+        const second = makeTrace({ toolsCalled: ["monthly_summary"], finalAnswer: "Groceries were $150.00." });
+
+        const result = validateConsistency("nov-groceries", groceriesCase.question, "fixture", [first, second]);
+
+        expect(result.passed).toBe(false);
     });
 });
