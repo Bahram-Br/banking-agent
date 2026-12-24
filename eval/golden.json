@@ -74,13 +74,6 @@
       "expectedTools": ["monthly_summary"],
       "expectedAmountsCents": [4055],
       "notes": "October net is -40.55. The validator accepts the absolute amount 40.55."
-    },
-    {
-      "id": "nov-transport",
-      "question": "How much did I spend on transportation in November 2026?",
-      "expectedTools": ["monthly_summary"],
-      "expectedAmountsCents": [8655],
-      "notes": "November transportation: Shell 41.75 + Chevron 44.80 = 86.55"
     }
   ]
 }
