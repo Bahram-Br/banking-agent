@@ -8,13 +8,20 @@ export type AgentConfig = {
     model: string;
 };
 
-// Defaults to ~/.config/banking-agent/config.json. Override with CONFIG_PATH if the file lives elsewhere.
-const DEFAULT_CONFIG_PATH = path.join(os.homedir(), ".banking-agent", "config.json");
+// A JSON config file is read only when CONFIG_PATH is set.
+function resolveConfigPath(configPath: string): string {
+    if (configPath === "~") return os.homedir();
+    if (configPath.startsWith("~/") || configPath.startsWith("~\\")) {
+        return path.join(os.homedir(), configPath.slice(2));
+    }
+    return configPath;
+}
 
 function readConfigFile(): Partial<AgentConfig> {
-    const configPath = process.env.CONFIG_PATH || DEFAULT_CONFIG_PATH;
+    const configured = process.env.CONFIG_PATH?.trim();
+    if (!configured) return {};
     try {
-        return JSON.parse(fs.readFileSync(configPath, "utf-8")) as Partial<AgentConfig>;
+        return JSON.parse(fs.readFileSync(resolveConfigPath(configured), "utf-8")) as Partial<AgentConfig>;
     } catch {
         // Config file may be missing or malformed; env vars or defaults take over.
         return {};

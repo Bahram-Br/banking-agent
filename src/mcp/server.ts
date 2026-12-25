@@ -1,4 +1,5 @@
 import path from "node:path";
+import dotenv from "dotenv";
 import readline from "node:readline";
 import { pathToFileURL } from "node:url";
 import { runTool, toolDefinitions } from "../tools/registry";
@@ -80,6 +81,7 @@ export async function handleRequest(request: JsonRpcRequest): Promise<void> {
 }
 
 async function main(): Promise<void> {
+    dotenv.config({ quiet: true });
     const rl = readline.createInterface({ input: process.stdin });
     for await (const line of rl) {
         const trimmed = line.trim();

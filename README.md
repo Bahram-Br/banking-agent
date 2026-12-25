@@ -80,7 +80,9 @@ Then open `.env` and set `OPENAI_API_KEY`. If your provider is not OpenAI, also 
 
 On Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
 
-Settings are read in this order: environment variables (including `.env`), then the JSON file at `~/.config/banking-agent/config.json` (or the path in `CONFIG_PATH`) with `token`, `proxyBaseUrl` and `model`, then the defaults.
+Settings are read in this order: environment variables (including `.env`), then an optional JSON config file when `CONFIG_PATH` points to one (with `token`, `proxyBaseUrl` and `model`), then the defaults. If `CONFIG_PATH` is empty, no config file is read.
+
+You can use your own API key from any OpenAI-compatible provider. Put the key in `.env` as `OPENAI_API_KEY`. If the provider is not OpenAI, also set `OPENAI_BASE_URL` and `OPENAI_MODEL`. Use `CONFIG_PATH` only if you keep those settings in a JSON file instead.
 
 ## Usage
 
