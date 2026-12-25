@@ -10,10 +10,13 @@ export type GoldenDataset = {
 const GOLDEN_PATH = path.join("eval", "golden.json");
 
 export function loadGoldenDataset(filePath = GOLDEN_PATH): GoldenDataset {
+
     const raw = JSON.parse(fs.readFileSync(filePath, "utf-8")) as GoldenDataset;
+
     if (!raw.statementPath || !Array.isArray(raw.cases) || raw.cases.length === 0) {
         throw new Error(`Golden dataset at ${filePath} is missing statementPath or cases`);
     }
+    
     for (const testCase of raw.cases) {
         if (!testCase.id || !testCase.question || !Array.isArray(testCase.expectedTools)) {
             throw new Error(`Golden case is missing id, question or expectedTools`);
